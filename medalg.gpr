@@ -1,0 +1,40 @@
+project Medalg is
+
+   for Library_Name use "medalg";
+   for Library_Kind use "static";
+   for Library_Dir use "lib";
+   for Source_Dirs use (
+      "src",
+      "src/cardio",
+      "src/cardio/arrhythmia",
+      "src/cardio/qt",
+      "src/cardio/st",
+      "src/common",
+      "src/complexity",
+      "src/ecg",
+      "src/eda",
+      "src/eeg",
+      "src/emg",
+      "src/eog",
+      "src/epochs",
+      "src/events",
+      "src/hemodynamics",
+      "src/hemodynamics/abp",
+      "src/hemodynamics/brs",
+      "src/hemodynamics/cardiac_output",
+      "src/hemodynamics/ppg_bp",
+      "src/hemodynamics/ptt_pwv",
+      "src/hemodynamics/sqi",
+      "src/hrv",
+      "src/ppg",
+      "src/rsp",
+      "src/signal"
+   );
+   for Object_Dir use "obj";
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      for Default_Switches ("Ada") use ("-g", "-O2", "-gnat2012", "-gnatwa");
+   end Compiler;
+
+end Medalg;

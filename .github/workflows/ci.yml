@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gnat gprbuild curl ca-certificates unzip
+
+      - name: Install Alire
+        run: |
+          curl -fsSL -o /tmp/alr.zip https://github.com/alire-project/alire/releases/download/v2.1.0/alr-2.1.0-bin-x86_64-linux.zip
+          unzip -q /tmp/alr.zip -d /tmp/alr
+          sudo cp "$(find /tmp/alr -type f -name alr | head -1)" /usr/local/bin/alr
+          alr --non-interactive toolchain --select gnat_external
+          alr --non-interactive toolchain --select gprbuild=18.0 || alr --non-interactive toolchain --select gprbuild
+
+      - name: Build
+        run: alr --non-interactive build
