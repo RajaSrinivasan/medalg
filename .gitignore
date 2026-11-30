@@ -1,0 +1,13 @@
+# Build output
+bin/
+**/obj/
+**/lib/
+alire/
+config/
+*.ali
+*.o
+*.so
+*.a
+
+# Generated plots
+*.html
