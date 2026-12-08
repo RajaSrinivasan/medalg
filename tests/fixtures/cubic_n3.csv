@@ -1,0 +1,5 @@
+# signature=cubic-n3
+# three samples; NeuroKit interp1d cubic rejects this length
+0.0000000000000000E+00
+1.0000000000000000E+00
+2.5000000000000000E-01

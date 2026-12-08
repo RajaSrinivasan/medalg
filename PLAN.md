@@ -49,13 +49,36 @@ Raja chose a separate repository, `RajaSrinivasan/medalg`, rather than
 
 ## Crate-level acceptance
 
-- [ ] `alr build` and `gprbuild -p -P medalg.gpr` succeed on Ubuntu 24.04 with Alire 2.1.0 (see `.github/workflows/ci.yml`)
-- [ ] No dependency on meddb, `meddb_common`, or a format C library
-- [ ] Entry points take arrays + `fs` (plus units / quality); they do not take format-reader types
-- [ ] The fs gate is unit-tested for refuse / degrade / not-available, including optional notch + jSQI
+- [x] `alr build` and `gprbuild -p -P medalg.gpr` succeed on Ubuntu 24.04 with Alire 2.1.0 (see `.github/workflows/ci.yml`)
+- [x] No dependency on meddb, `meddb_common`, or a format C library
+- [x] Entry points take arrays + `fs` (plus units / quality); they do not take format-reader types
+- [x] The fs gate is unit-tested for refuse / degrade / not-available, including optional notch + jSQI
 - [ ] Where a NeuroKit2 function exists, a parity fixture compares Ada vs NeuroKit2 within a documented tolerance
 - [ ] First-wave detectors emit marker JSON that meddb can overlay (`plots/README.md`)
-- [ ] CHARIS-rate (50 Hz) fixtures never invent a dicrotic notch
+- [x] CHARIS-rate (50 Hz) fixtures never invent a dicrotic notch
+
+Phase A covers the NeuroKit2 functions named on the Phase A rows
+(`signal_resample`, `signal_interpolate` cubic, `signal_findpeaks`, and
+`signal_filter` method `powerline`). The unchecked parity box stays open
+because later rows (`ecg_peaks`, `ecg_clean`, `ppg_peaks`, HRV, and the
+rest) are not implemented yet. The marker-JSON box stays open because
+`r_peak`, `onset`, `systolic`, and `diastolic` are Phase B detectors.
+The 50 Hz box is the notch gate: the marker document has an empty
+`markers` array and no `kind`. The delineator itself is Phase C. The
+fixture is a synthetic CHARIS-rate signal, not a CHARIS recording.
+
+## Phase A status
+
+- [x] fs gate (`Medalg.Common.Sampling_Gate`): refuse below the minimum, degrade until the recommended rate, enable at or above it
+- [x] Dicrotic-notch gate: 50 Hz not available, 125 Hz degrade plus low confidence when jSQI allows it, at or above 250 Hz enable when jSQI allows it
+- [x] Resample / interpolate, linear and cubic, with an interpolated flag
+- [x] Overlapping windows (full frames only)
+- [x] Peak helpers (`signal_findpeaks`) and zero-crossings
+- [x] Moving-average filter with the Nyquist fs gate (`signal_filter` method `powerline`)
+- [ ] Butterworth / sosfilt, the rest of the A–D filter row. Phase A stops at the moving average; adagsl still has no Butter/sosfilt
+
+No hemodynamics or cardio algorithm is in Phase A. SBP, DBP, MAP, HR,
+ABP onset, jSQI, dP/dt, PPG beats, and ECG R-peaks are Phase B.
 
 ## Alire publishing
 

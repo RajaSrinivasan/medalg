@@ -1,0 +1,8 @@
+# signature=peaks-relative-min-0
+# neurokit2=0.2.12
+# call=signal_findpeaks relative_height_min=0 relative_mean=True
+# input=tests/fixtures/peak_signal.csv
+# limits=rel_min=0 z-score ddof=1 of prominences
+# tolerance_prominence=1e-6 tolerance_width=1e-6 tolerance_distance=1e-9
+index,prominence,width,has_distance,distance,onset,right_trough
+16,5.0000000000000000E+00,1.0000000000000000E+00,0,0.0000000000000000E+00,14,-1

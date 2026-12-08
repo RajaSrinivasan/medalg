@@ -1,0 +1,5 @@
+# Pinned to the versions that produced tests/reference.
+# neurokit2 0.2.12 pulls these NumPy and SciPy releases on Python 3.12.
+neurokit2==0.2.12
+numpy==2.5.5
+scipy==1.18.1

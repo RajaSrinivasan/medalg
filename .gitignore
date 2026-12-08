@@ -9,5 +9,9 @@ config/
 *.so
 *.a
 
-# Generated plots
+# Generated plots and CI test output
 *.html
+ci-logs/
+ci-output/
+__pycache__/
+.venv/

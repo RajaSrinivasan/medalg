@@ -1,0 +1,13 @@
+# signature=resample-cubic-n3-to-8
+# neurokit2=0.2.12 scipy_cubic_spline_not_a_knot
+# input=tests/fixtures/cubic_n3.csv desired_length=8
+# tolerance_abs=1e-6
+# NeuroKit signal_interpolate method=cubic needs at least 4 samples.
+0.0000000000000000E+00
+5.8007812500000000E-01
+9.1406250000000000E-01
+1.0019531250000000E+00
+8.4374999999999989E-01
+4.3945312499999989E-01
+2.5000000000000000E-01
+2.5000000000000000E-01

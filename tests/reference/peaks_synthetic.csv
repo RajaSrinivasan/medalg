@@ -1,0 +1,10 @@
+# signature=peaks-synthetic-unfiltered
+# neurokit2=0.2.12
+# call=signal_findpeaks
+# input=tests/fixtures/peak_signal.csv
+# tolerance_prominence=1e-6 tolerance_width=1e-6 tolerance_distance=1e-9
+index,prominence,width,has_distance,distance,onset,right_trough
+3,3.0000000000000000E+00,3.0000000000000000E+00,1,5.0000000000000000E+00,-1,6
+8,3.0000000000000000E+00,1.5000000000000000E+00,1,4.0000000000000000E+00,6,10
+12,2.0000000000000000E+00,3.0000000000000000E+00,1,4.0000000000000000E+00,10,14
+16,5.0000000000000000E+00,1.0000000000000000E+00,1,4.0000000000000000E+00,14,-1
