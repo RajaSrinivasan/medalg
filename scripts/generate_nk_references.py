@@ -9,10 +9,18 @@ then commit the result together with the script.
     python3 scripts/generate_nk_references.py --check
     python3 scripts/generate_nk_references.py --fetch-mitdb
 
---check rebuilds every derived file in a temporary directory and diffs it
-against the committed copies. It reads the committed MIT-BIH excerpt and
-does not download anything. --fetch-mitdb re-decodes record 100 from
-PhysioNet (format 212, MLII, first 10 s, (adc - 1024) / 200 mV).
+--check rebuilds every derived file in a temporary directory. Input
+fixtures, peak tables, and linear/filter references are compared byte for
+byte. A series whose header states tolerance_abs is compared numerically
+at that tolerance. Cubic interpolation is the reason: the same SciPy
+wheel calls OpenBLAS, and that library is built DYNAMIC_ARCH, so a
+different CPU kernel changes the last bits. Those deltas are far inside
+the 1e-6 cubic tolerance and must not fail CI. The Ada tests still read
+the committed files and stay at the tolerances below.
+
+--check reads the committed MIT-BIH excerpt and does not download
+anything. --fetch-mitdb re-decodes record 100 from PhysioNet (format 212,
+MLII, first 10 s, (adc - 1024) / 200 mV).
 
 Absolute tolerances enforced by tests/src/medalg_tests.adb:
 
@@ -32,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import re
 import sys
 import tempfile
 import urllib.request
@@ -40,6 +49,8 @@ from pathlib import Path
 import neurokit2 as nk
 import numpy as np
 from scipy.interpolate import CubicSpline
+
+ABS_TOL = re.compile(r"tolerance_abs=(?P<tol>[0-9.eE+-]+)")
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -366,6 +377,46 @@ def build(root: Path, mitdb: np.ndarray) -> None:
     )
 
 
+def header_and_values(path: Path) -> tuple[list[str], list[str]]:
+    header: list[str] = []
+    values: list[str] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            header.append(line)
+        elif line.strip():
+            values.append(line.strip())
+    return header, values
+
+
+def series_tolerance(header: list[str]) -> float | None:
+    match = ABS_TOL.search("\n".join(header))
+    if match is None:
+        return None
+    return float(match.group("tol"))
+
+
+def compare_series(rel: Path, expected: Path, actual: Path, tol: float) -> str | None:
+    exp_header, exp_values = header_and_values(expected)
+    act_header, act_values = header_and_values(actual)
+    if exp_header != act_header:
+        return f"header differs {rel}"
+    if len(exp_values) != len(act_values):
+        return (
+            f"length differs {rel}: regenerated {len(act_values)}, "
+            f"committed {len(exp_values)}"
+        )
+    max_abs = 0.0
+    for got, want in zip(act_values, exp_values):
+        max_abs = max(max_abs, abs(float(got) - float(want)))
+    if max_abs > tol:
+        return (
+            f"exceeds tolerance {rel}: max_abs={max_abs:.6e} "
+            f"tolerance_abs={tol:.0e}"
+        )
+    print(f"  {rel} max_abs={max_abs:.6e} tolerance_abs={tol:.0e}")
+    return None
+
+
 def diff_tree(expected: Path, actual: Path) -> list[str]:
     mismatches = []
     for path in sorted(expected.rglob("*")):
@@ -375,8 +426,15 @@ def diff_tree(expected: Path, actual: Path) -> list[str]:
         other = actual / rel
         if not other.is_file():
             mismatches.append(f"missing {rel}")
-        elif not filecmp.cmp(path, other, shallow=False):
-            mismatches.append(f"differs {rel}")
+            continue
+        tol = series_tolerance(header_and_values(path)[0])
+        if tol is None:
+            if not filecmp.cmp(path, other, shallow=False):
+                mismatches.append(f"differs {rel}")
+            continue
+        mismatch = compare_series(rel, path, other, tol)
+        if mismatch is not None:
+            mismatches.append(mismatch)
     for path in sorted(actual.rglob("*")):
         if path.is_file() and not (expected / path.relative_to(actual)).is_file():
             mismatches.append(f"unexpected {path.relative_to(actual)}")
@@ -388,7 +446,10 @@ def main() -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="regenerate into a temp directory and diff against the committed files",
+        help=(
+            "regenerate into a temp directory; byte-compare files with no "
+            "tolerance_abs, and compare the others at that absolute tolerance"
+        ),
     )
     parser.add_argument(
         "--fetch-mitdb",
@@ -399,6 +460,14 @@ def main() -> int:
     if NK_VERSION != "0.2.12":
         print(f"expected neurokit2 0.2.12, found {NK_VERSION}", file=sys.stderr)
         return 1
+    import pandas
+    import scipy
+
+    print(
+        "reference toolchain "
+        f"neurokit2={NK_VERSION} numpy={np.__version__} "
+        f"scipy={scipy.__version__} pandas={pandas.__version__}"
+    )
 
     committed = FIXTURES / "mitdb100_mlii_10s.csv"
     if args.fetch_mitdb or not committed.is_file():

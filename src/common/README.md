@@ -69,3 +69,9 @@ Butterworth is not implemented.
 The public series is MIT-BIH record 100, MLII, first 10 seconds
 (PhysioNet mitdb 1.0.0), used as a sample array for `signal_findpeaks`
 and `signal_resample`. That comparison is not an `ecg_peaks` score.
+CI rebuilds the references with the pinned toolchain in
+`scripts/requirements-nk.txt`. Series that state `tolerance_abs` are
+compared at that tolerance. Cubic interpolation goes through OpenBLAS,
+which selects a kernel for the host CPU, so those files are not
+bit-identical across machines. The Ada tests still read the committed
+files.

@@ -1,5 +1,34 @@
-# Pinned to the versions that produced tests/reference.
-# neurokit2 0.2.12 pulls these NumPy and SciPy releases on Python 3.12.
+# Exact versions that wrote tests/reference on Python 3.12.
+# neurokit2 0.2.12, numpy 2.5.5, and scipy 1.18.1 are the numeric pins.
+# The rest are the dependency set resolved with them, including pandas,
+# which NeuroKit imports but which is not on the cubic interpolation path.
+#
+# Pinning these does not make cubic output bit-identical. SciPy's cubic
+# interpolator calls OpenBLAS, built DYNAMIC_ARCH, so a different CPU
+# kernel changes the last bits. scripts/generate_nk_references.py --check
+# compares those series at the tolerance_abs in each file.
+certifi==2026.11.20
+charset-normalizer==3.5.3
+cloudpickle==3.1.3
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+idna==3.21
+joblib==1.6.0
+kiwisolver==1.5.1
+matplotlib==3.11.2
+narwhals==2.30.0
 neurokit2==0.2.12
 numpy==2.5.5
+packaging==26.4
+pandas==3.1.2
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+PyWavelets==1.10.0
+requests==2.34.2
+scikit-learn==1.9.1
 scipy==1.18.1
+threadpoolctl==3.8.0
+tzdata==2026.6
+urllib3==2.8.0

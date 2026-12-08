@@ -95,3 +95,7 @@ alr build                      # or: gprbuild -p -P medalg.gpr
 CI (`.github/workflows/ci.yml`) installs Alire 2.1.0, runs `alr build`
 and `gprbuild -p -P medalg.gpr`, then builds and runs the Phase A tests.
 It also re-runs the NeuroKit2 reference script in `--check` mode.
+Cubic series are compared at the tolerance written in each file, because
+the same SciPy wheel is not bit-identical across CPUs. The other
+reference files are compared byte for byte. The Ada tests still read the
+committed files.
