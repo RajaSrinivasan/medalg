@@ -55,4 +55,9 @@ sampling-rate gate (notch at 50 Hz, or a low-confidence 125 Hz notch that
 was declined) stay out of `markers` and are mentioned in `notes` / the
 plot status line.
 
+A gate may emit this document with `markers` empty. Phase A does that
+for the dicrotic notch (`Medalg.Common.Write_Notch_Marker_JSON`). The
+`quality` value is `refused`, `degraded`, `enabled`, or `not_available`.
+No `kind` is written unless an algorithm returned that event.
+
 No plot implementation is included in this skeleton.

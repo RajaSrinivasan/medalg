@@ -12,9 +12,13 @@ and can overlay detections in `MeddbPlots`.
 License: MIT, the same license meddb declares. Myokit is out of scope.
 
 The algorithm inventory, sampling-rate gates, phases, CI, and Alire
-publishing steps are in [PLAN.md](PLAN.md). This tree is a skeleton:
-package specifications, directory READMEs, and a marker-JSON contract.
-There are no algorithm implementations yet.
+publishing steps are in [PLAN.md](PLAN.md). Phase A is implemented in
+`Medalg.Common`: the sampling-rate gate (including the optional dicrotic
+notch), linear and cubic resampling, overlapping windows, peak and
+zero-crossing helpers, and a moving-average filter. Later phases are
+still package specifications. This crate still does not read waveform
+files; NeuroKit2 parity fixtures live under `tests/` and are produced by
+`scripts/generate_nk_references.py`.
 
 Proposed GitHub repository: `RajaSrinivasan/medalg`. Alire crate: `medalg`.
 Packages: `Medalg.Hemodynamics.ABP`, and so on.
@@ -88,4 +92,10 @@ alr toolchain --select gprbuild=18.0
 alr build                      # or: gprbuild -p -P medalg.gpr
 ```
 
-CI (`.github/workflows/ci.yml`) installs Alire 2.1.0 and runs `alr build`.
+CI (`.github/workflows/ci.yml`) installs Alire 2.1.0, runs `alr build`
+and `gprbuild -p -P medalg.gpr`, then builds and runs the Phase A tests.
+It also re-runs the NeuroKit2 reference script in `--check` mode.
+Cubic series are compared at the tolerance written in each file, because
+the same SciPy wheel is not bit-identical across CPUs. The other
+reference files are compared byte for byte. The Ada tests still read the
+committed files.

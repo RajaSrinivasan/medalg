@@ -13,7 +13,7 @@ jobs:
       - name: Install system packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y gnat gprbuild curl ca-certificates unzip
+          sudo apt-get install -y gnat gprbuild curl ca-certificates unzip python3 python3-venv python3-pip
 
       - name: Install Alire
         run: |
@@ -23,11 +23,35 @@ jobs:
           alr --non-interactive toolchain --select gnat_external
           alr --non-interactive toolchain --select gprbuild=18.0 || alr --non-interactive toolchain --select gprbuild
 
+      - name: Reject meddb and format-library dependencies
+        run: |
+          if grep -RInE '^\s*with\s+Meddb|meddb_common|libwfdb' src tests alire.toml medalg.gpr; then
+            echo "forbidden dependency"
+            exit 1
+          fi
+
       - name: Build
         run: |
           set -o pipefail
           mkdir -p ci-logs
           alr --non-interactive build 2>&1 | tee ci-logs/alr-build.log
+          gprbuild -p -P medalg.gpr 2>&1 | tee ci-logs/gprbuild.log
+
+      - name: Test
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs ci-output
+          gprbuild -p -P tests/medalg_tests.gpr 2>&1 | tee ci-logs/tests-build.log
+          ./tests/bin/medalg_tests 2>&1 | tee ci-logs/test.log
+
+      - name: Check NeuroKit2 references
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          python3 -m venv /tmp/nk-venv
+          /tmp/nk-venv/bin/pip install -r scripts/requirements-nk.txt
+          /tmp/nk-venv/bin/python scripts/generate_nk_references.py --check 2>&1 | tee ci-logs/nk-reference-check.log
 
       - name: Upload build logs
         if: always()
@@ -35,5 +59,16 @@ jobs:
         with:
           name: medalg-build
           path: ci-logs/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: medalg-test-output
+          path: |
+            ci-output/
+            ci-logs/
           if-no-files-found: warn
           retention-days: 30
